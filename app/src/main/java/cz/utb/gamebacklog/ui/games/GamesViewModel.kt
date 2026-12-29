@@ -18,7 +18,12 @@ import kotlinx.coroutines.launch
 /** The screen is always in exactly one of these states. */
 sealed interface GamesUiState {
     data object Loading : GamesUiState
-    data class Success(val games: List<Game>) : GamesUiState
+    data class Success(
+        val games: List<Game>,
+        val hasNextPage: Boolean,
+        // Error of loading the next page. The games loaded so far stay visible.
+        val nextPageError: LoadError? = null
+    ) : GamesUiState
     data class Error(val error: LoadError) : GamesUiState
 }
 
@@ -28,18 +33,45 @@ class GamesViewModel(private val repository: GamesRepository) : ViewModel() {
     private val _uiState = MutableStateFlow<GamesUiState>(GamesUiState.Loading)
     val uiState: StateFlow<GamesUiState> = _uiState.asStateFlow()
 
+    private var lastLoadedPage = 0
+    private var isLoadingNextPage = false
+
     init {
         loadGames()
     }
 
-    /** Called at start and again from the "try again" button. */
+    /** Loads the first page. Called at start and again from the "try again" button. */
     fun loadGames() {
         _uiState.value = GamesUiState.Loading
         viewModelScope.launch {
-            _uiState.value = when (val result = repository.getGames()) {
-                is LoadResult.Success -> GamesUiState.Success(result.data)
+            _uiState.value = when (val result = repository.getGames(page = 1)) {
+                is LoadResult.Success -> {
+                    lastLoadedPage = 1
+                    GamesUiState.Success(result.data.games, result.data.hasNextPage)
+                }
                 is LoadResult.Failure -> GamesUiState.Error(result.error)
             }
+        }
+    }
+
+    /** Adds the next page to the end of the list. Called when the user scrolls to the end. */
+    fun loadNextPage() {
+        val current = _uiState.value as? GamesUiState.Success ?: return
+        if (!current.hasNextPage || isLoadingNextPage) return
+
+        isLoadingNextPage = true
+        _uiState.value = current.copy(nextPageError = null)
+        viewModelScope.launch {
+            _uiState.value = when (val result = repository.getGames(lastLoadedPage + 1)) {
+                is LoadResult.Success -> {
+                    lastLoadedPage++
+                    // RAWG can return the same game on two pages, so duplicates are removed.
+                    val allGames = (current.games + result.data.games).distinctBy { it.id }
+                    GamesUiState.Success(allGames, result.data.hasNextPage)
+                }
+                is LoadResult.Failure -> current.copy(nextPageError = result.error)
+            }
+            isLoadingNextPage = false
         }
     }
 

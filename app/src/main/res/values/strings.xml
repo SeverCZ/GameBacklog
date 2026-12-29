@@ -8,7 +8,8 @@
     <string name="nav_stats">Statistiky</string>
 
     <!-- Game list -->
-    <string name="games_loaded">Načteno her: %1$d</string>
+    <string name="release_unknown">Datum neznámé</string>
+    <string name="rating_description">Hodnocení %1$s z 5</string>
 
     <!-- Loading errors -->
     <string name="try_again">Zkusit znovu</string>

@@ -1,16 +1,21 @@
 package cz.utb.gamebacklog.ui.games
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -18,6 +23,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import cz.utb.gamebacklog.R
 import cz.utb.gamebacklog.data.repository.LoadError
+import cz.utb.gamebacklog.ui.components.GameCard
+import cz.utb.gamebacklog.ui.components.LoadErrorMessage
 
 @Composable
 fun GamesScreen(
@@ -26,37 +33,60 @@ fun GamesScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
+    Column(modifier = modifier.fillMaxSize()) {
         Text(
             text = stringResource(R.string.nav_games),
-            style = MaterialTheme.typography.headlineMedium
+            style = MaterialTheme.typography.headlineMedium,
+            modifier = Modifier.padding(16.dp)
         )
 
-        when (val state = uiState) {
-            GamesUiState.Loading -> CircularProgressIndicator()
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            when (val state = uiState) {
+                GamesUiState.Loading -> CircularProgressIndicator()
 
-            is GamesUiState.Success -> Text(
-                stringResource(R.string.games_loaded, state.games.size)
-            )
+                is GamesUiState.Success -> GameList(state, onLoadNextPage = viewModel::loadNextPage)
 
-            is GamesUiState.Error -> {
-                Text(stringResource(errorMessage(state.error)))
-                Button(onClick = viewModel::loadGames) {
-                    Text(stringResource(R.string.try_again))
-                }
+                is GamesUiState.Error -> LoadErrorMessage(
+                    error = state.error,
+                    onRetry = viewModel::loadGames
+                )
             }
         }
     }
 }
 
-@StringRes
-private fun errorMessage(error: LoadError): Int = when (error) {
-    LoadError.NO_CONNECTION -> R.string.error_no_connection
-    LoadError.INVALID_API_KEY -> R.string.error_invalid_api_key
-    LoadError.SERVER -> R.string.error_server
+@Composable
+private fun GameList(state: GamesUiState.Success, onLoadNextPage: () -> Unit) {
+    // LazyColumn creates only the cards that are visible on the screen.
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        items(state.games, key = { it.id }) { game ->
+            GameCard(game)
+        }
+        if (state.hasNextPage) {
+            item {
+                NextPageFooter(state.games.size, state.nextPageError, onLoadNextPage)
+            }
+        }
+    }
+}
+
+/** Last item of the list. When it appears, the user is at the end and the next page is loaded. */
+@Composable
+private fun NextPageFooter(gameCount: Int, error: LoadError?, onLoadNextPage: () -> Unit) {
+    if (error != null) {
+        LoadErrorMessage(error, onRetry = onLoadNextPage, modifier = Modifier.fillMaxWidth())
+    } else {
+        // Runs when the footer appears, and again if it is still visible after more games are added.
+        LaunchedEffect(gameCount) { onLoadNextPage() }
+        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator(modifier = Modifier.padding(16.dp))
+        }
+    }
 }

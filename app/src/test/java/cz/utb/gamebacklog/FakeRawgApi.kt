@@ -5,12 +5,21 @@ import cz.utb.gamebacklog.data.remote.GameDto
 import cz.utb.gamebacklog.data.remote.GameListDto
 import cz.utb.gamebacklog.data.remote.RawgApi
 
-/** Replaces the real API in tests. Set [exception] to simulate a failed request. */
+/**
+ * Replaces the real API in tests. It has two pages: Portal, and Portal with Half-Life.
+ * Set [exception] to simulate a failed request.
+ */
 class FakeRawgApi(var exception: Exception? = null) : RawgApi {
 
     override suspend fun getGames(page: Int, pageSize: Int): GameListDto {
         exception?.let { throw it }
-        return GameListDto(results = listOf(GameDto(id = 1, name = "Portal")))
+        val portal = GameDto(id = 1, name = "Portal")
+        val halfLife = GameDto(id = 2, name = "Half-Life")
+        return if (page == 1) {
+            GameListDto(next = "page 2", results = listOf(portal))
+        } else {
+            GameListDto(next = null, results = listOf(portal, halfLife))
+        }
     }
 
     override suspend fun getGameDetail(id: Int): GameDetailDto {

@@ -12,6 +12,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -47,5 +48,33 @@ class GamesViewModelTest {
         viewModel.loadGames()
         advanceUntilIdle()
         assertTrue(viewModel.uiState.value is GamesUiState.Success)
+    }
+
+    @Test
+    fun nextPage_isAddedWithoutDuplicates() = runTest {
+        val viewModel = GamesViewModel(GamesRepository(FakeRawgApi()))
+        advanceUntilIdle()
+
+        viewModel.loadNextPage()
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value as GamesUiState.Success
+        assertEquals(listOf("Portal", "Half-Life"), state.games.map { it.name })
+        assertFalse(state.hasNextPage)
+    }
+
+    @Test
+    fun nextPageError_keepsLoadedGames() = runTest {
+        val api = FakeRawgApi()
+        val viewModel = GamesViewModel(GamesRepository(api))
+        advanceUntilIdle()
+
+        api.exception = IOException()
+        viewModel.loadNextPage()
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value as GamesUiState.Success
+        assertEquals(1, state.games.size)
+        assertEquals(LoadError.NO_CONNECTION, state.nextPageError)
     }
 }

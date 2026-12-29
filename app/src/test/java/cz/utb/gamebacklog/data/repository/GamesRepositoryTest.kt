@@ -13,9 +13,9 @@ class GamesRepositoryTest {
 
     @Test
     fun success_returnsGames() = runTest {
-        val result = GamesRepository(FakeRawgApi()).getGames() as LoadResult.Success
+        val result = GamesRepository(FakeRawgApi()).getGames(page = 1) as LoadResult.Success
 
-        assertEquals("Portal", result.data.single().name)
+        assertEquals("Portal", result.data.games.single().name)
     }
 
     @Test
@@ -34,7 +34,7 @@ class GamesRepositoryTest {
     }
 
     private suspend fun assertFailure(expected: LoadError, exception: Exception) {
-        val result = GamesRepository(FakeRawgApi(exception)).getGames()
+        val result = GamesRepository(FakeRawgApi(exception)).getGames(page = 1)
         assertEquals(LoadResult.Failure(expected), result)
     }
 
