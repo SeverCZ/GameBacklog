@@ -1,0 +1,22 @@
+# Gradle and build outputs
+.gradle/
+.kotlin/
+build/
+/captures/
+.externalNativeBuild/
+.cxx/
+
+# Android Studio
+.idea/
+*.iml
+
+# Local configuration (SDK path, RAWG API key)
+local.properties
+
+# Signing keys and passwords
+*.jks
+*.keystore
+keystore.properties
+
+# macOS
+.DS_Store
