@@ -1,3 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">GameBacklog</string>
+
+    <!-- Bottom bar and screen titles -->
+    <string name="nav_games">Hry</string>
+    <string name="nav_library">Knihovna</string>
+    <string name="nav_stats">Statistiky</string>
 </resources>
