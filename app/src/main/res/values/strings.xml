@@ -6,4 +6,13 @@
     <string name="nav_games">Hry</string>
     <string name="nav_library">Knihovna</string>
     <string name="nav_stats">Statistiky</string>
+
+    <!-- Game list -->
+    <string name="games_loaded">Načteno her: %1$d</string>
+
+    <!-- Loading errors -->
+    <string name="try_again">Zkusit znovu</string>
+    <string name="error_no_connection">Nepodařilo se připojit. Zkontroluj připojení k internetu.</string>
+    <string name="error_invalid_api_key">Chybí platný RAWG API klíč. Postup je v souboru README.</string>
+    <string name="error_server">Server teď neodpovídá správně. Zkus to prosím později.</string>
 </resources>
