@@ -22,6 +22,8 @@ data class GameDto(
     val released: String? = null,
     @SerialName("background_image") val imageUrl: String? = null,
     val rating: Double = 0.0,
+    // How many RAWG users have the game, used as its popularity.
+    val added: Int = 0,
     val genres: List<GenreDto> = emptyList()
 )
 

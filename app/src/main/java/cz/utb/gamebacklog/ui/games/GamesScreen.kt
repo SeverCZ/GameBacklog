@@ -39,6 +39,13 @@ fun GamesScreen(
             style = MaterialTheme.typography.headlineMedium,
             modifier = Modifier.padding(16.dp)
         )
+        SearchField(
+            query = viewModel.searchQuery,
+            onQueryChange = viewModel::onSearchQueryChange,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
+        )
 
         Box(
             modifier = Modifier.fillMaxSize(),
@@ -47,7 +54,11 @@ fun GamesScreen(
             when (val state = uiState) {
                 GamesUiState.Loading -> CircularProgressIndicator()
 
-                is GamesUiState.Success -> GameList(state, onLoadNextPage = viewModel::loadNextPage)
+                is GamesUiState.Success -> if (state.games.isEmpty()) {
+                    Text(stringResource(R.string.search_no_results))
+                } else {
+                    GameList(state, onLoadNextPage = viewModel::loadNextPage)
+                }
 
                 is GamesUiState.Error -> LoadErrorMessage(
                     error = state.error,

@@ -10,7 +10,9 @@ interface RawgApi {
     @GET("games")
     suspend fun getGames(
         @Query("page") page: Int,
-        @Query("page_size") pageSize: Int
+        @Query("page_size") pageSize: Int,
+        // Retrofit leaves out parameters that are null.
+        @Query("search") search: String?
     ): GameListDto
 
     @GET("games/{id}")

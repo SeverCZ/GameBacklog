@@ -6,6 +6,7 @@ import cz.utb.gamebacklog.data.repository.LoadError
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -76,5 +77,35 @@ class GamesViewModelTest {
         val state = viewModel.uiState.value as GamesUiState.Success
         assertEquals(1, state.games.size)
         assertEquals(LoadError.NO_CONNECTION, state.nextPageError)
+    }
+
+    @Test
+    fun typing_sendsOnlyOneRequest() = runTest {
+        val api = FakeRawgApi()
+        val viewModel = GamesViewModel(GamesRepository(api))
+        advanceUntilIdle()
+
+        viewModel.onSearchQueryChange("p")
+        advanceTimeBy(100)
+        viewModel.onSearchQueryChange("po")
+        advanceTimeBy(100)
+        viewModel.onSearchQueryChange("portal ")
+        advanceUntilIdle()
+
+        // null = the first load without searching
+        assertEquals(listOf(null, "portal"), api.searches)
+    }
+
+    @Test
+    fun nextPage_keepsSearchQuery() = runTest {
+        val api = FakeRawgApi()
+        val viewModel = GamesViewModel(GamesRepository(api))
+        viewModel.onSearchQueryChange("portal")
+        advanceUntilIdle()
+
+        viewModel.loadNextPage()
+        advanceUntilIdle()
+
+        assertEquals(listOf<String?>("portal", "portal"), api.searches)
     }
 }

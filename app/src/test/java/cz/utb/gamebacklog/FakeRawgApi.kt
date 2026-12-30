@@ -11,10 +11,14 @@ import cz.utb.gamebacklog.data.remote.RawgApi
  */
 class FakeRawgApi(var exception: Exception? = null) : RawgApi {
 
-    override suspend fun getGames(page: Int, pageSize: Int): GameListDto {
+    /** Search texts of all received requests. */
+    val searches = mutableListOf<String?>()
+
+    override suspend fun getGames(page: Int, pageSize: Int, search: String?): GameListDto {
+        searches += search
         exception?.let { throw it }
-        val portal = GameDto(id = 1, name = "Portal")
-        val halfLife = GameDto(id = 2, name = "Half-Life")
+        val portal = GameDto(id = 1, name = "Portal", added = 10)
+        val halfLife = GameDto(id = 2, name = "Half-Life", added = 20)
         return if (page == 1) {
             GameListDto(next = "page 2", results = listOf(portal))
         } else {

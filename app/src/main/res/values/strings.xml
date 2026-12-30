@@ -8,6 +8,9 @@
     <string name="nav_stats">Statistiky</string>
 
     <!-- Game list -->
+    <string name="search_hint">Hledat hru</string>
+    <string name="search_clear">Smazat hledaný text</string>
+    <string name="search_no_results">Žádná hra nenalezena</string>
     <string name="release_unknown">Datum neznámé</string>
     <string name="rating_description">Hodnocení %1$s z 5</string>
 
