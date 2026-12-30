@@ -46,6 +46,16 @@ data class GenreDto(
     val name: String
 )
 
+@Serializable
+data class GenreListDto(
+    val results: List<GenreDto> = emptyList()
+)
+
+@Serializable
+data class PlatformListDto(
+    val results: List<PlatformDto> = emptyList()
+)
+
 /** RAWG wraps every platform in an extra object: { "platform": { ... } }. */
 @Serializable
 data class PlatformWrapperDto(

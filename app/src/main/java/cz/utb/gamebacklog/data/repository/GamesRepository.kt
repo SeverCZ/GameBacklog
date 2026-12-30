@@ -1,5 +1,6 @@
 package cz.utb.gamebacklog.data.repository
 
+import cz.utb.gamebacklog.data.model.FilterOption
 import cz.utb.gamebacklog.data.model.Game
 import cz.utb.gamebacklog.data.model.GamesPage
 import cz.utb.gamebacklog.data.remote.GameDto
@@ -12,14 +13,21 @@ class GamesRepository(private val api: RawgApi) {
 
     /**
      * Loads one page of games. Pages are numbered from 1.
-     * An empty [searchQuery] means all games.
+     * An empty [searchQuery] means all games, a null filter means all genres or platforms.
      */
-    suspend fun getGames(page: Int, searchQuery: String): LoadResult<GamesPage> = loadFromNetwork {
+    suspend fun getGames(
+        page: Int,
+        searchQuery: String,
+        genreId: Int? = null,
+        platformId: Int? = null
+    ): LoadResult<GamesPage> = loadFromNetwork {
         val search = searchQuery.trim()
         val response = api.getGames(
             page = page,
             pageSize = PAGE_SIZE,
-            search = search.ifEmpty { null }
+            search = search.ifEmpty { null },
+            genreId = genreId,
+            platformId = platformId
         )
         // RAWG sorts search results by similarity of the name. That works well for more words
         // ("hogwarts legacy"), but one word ("witcher") matches many unknown games equally,
@@ -34,6 +42,14 @@ class GamesRepository(private val api: RawgApi) {
             games = results.map { it.toGame() },
             hasNextPage = response.next != null
         )
+    }
+
+    suspend fun getGenres(): LoadResult<List<FilterOption>> = loadFromNetwork {
+        api.getGenres().results.map { FilterOption(it.id, it.name) }
+    }
+
+    suspend fun getPlatforms(): LoadResult<List<FilterOption>> = loadFromNetwork {
+        api.getPlatforms().results.map { FilterOption(it.id, it.name) }
     }
 }
 

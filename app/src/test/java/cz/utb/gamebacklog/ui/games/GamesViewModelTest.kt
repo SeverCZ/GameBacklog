@@ -14,6 +14,7 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -107,5 +108,37 @@ class GamesViewModelTest {
         advanceUntilIdle()
 
         assertEquals(listOf<String?>("portal", "portal"), api.searches)
+    }
+
+    @Test
+    fun filters_areSentToApi_andCanBeCleared() = runTest {
+        val api = FakeRawgApi()
+        val viewModel = GamesViewModel(GamesRepository(api))
+        advanceUntilIdle()
+        val filters = viewModel.filters.value
+
+        viewModel.onGenreSelect(filters.genres.single())
+        viewModel.onPlatformSelect(filters.platforms.single())
+        advanceUntilIdle()
+        assertEquals(4, api.lastGenreId)
+        assertEquals(1, api.lastPlatformId)
+
+        viewModel.onGenreSelect(null)
+        advanceUntilIdle()
+        assertNull(api.lastGenreId)
+        assertEquals(1, api.lastPlatformId)
+    }
+
+    @Test
+    fun filterOptions_areLoadedAgainAfterError() = runTest {
+        val api = FakeRawgApi(exception = IOException())
+        val viewModel = GamesViewModel(GamesRepository(api))
+        advanceUntilIdle()
+        assertTrue(viewModel.filters.value.genres.isEmpty())
+
+        api.exception = null
+        viewModel.loadGames()
+        advanceUntilIdle()
+        assertEquals(1, viewModel.filters.value.genres.size)
     }
 }

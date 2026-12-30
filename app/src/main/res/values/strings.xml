@@ -11,6 +11,9 @@
     <string name="search_hint">Hledat hru</string>
     <string name="search_clear">Smazat hledaný text</string>
     <string name="search_no_results">Žádná hra nenalezena</string>
+    <string name="filter_genre">Žánr</string>
+    <string name="filter_platform">Platforma</string>
+    <string name="filter_all">Všechny</string>
     <string name="release_unknown">Datum neznámé</string>
     <string name="rating_description">Hodnocení %1$s z 5</string>
 

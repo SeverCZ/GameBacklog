@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -32,6 +33,7 @@ fun GamesScreen(
     viewModel: GamesViewModel = viewModel(factory = GamesViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val filters by viewModel.filters.collectAsStateWithLifecycle()
 
     Column(modifier = modifier.fillMaxSize()) {
         Text(
@@ -44,8 +46,25 @@ fun GamesScreen(
             onQueryChange = viewModel::onSearchQueryChange,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
+                .padding(horizontal = 16.dp)
         )
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            FilterMenu(
+                label = stringResource(R.string.filter_genre),
+                options = filters.genres,
+                selected = filters.selectedGenre,
+                onSelect = viewModel::onGenreSelect
+            )
+            FilterMenu(
+                label = stringResource(R.string.filter_platform),
+                options = filters.platforms,
+                selected = filters.selectedPlatform,
+                onSelect = viewModel::onPlatformSelect
+            )
+        }
 
         Box(
             modifier = Modifier.fillMaxSize(),
