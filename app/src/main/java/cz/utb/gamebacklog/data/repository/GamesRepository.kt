@@ -2,7 +2,9 @@ package cz.utb.gamebacklog.data.repository
 
 import cz.utb.gamebacklog.data.model.FilterOption
 import cz.utb.gamebacklog.data.model.Game
+import cz.utb.gamebacklog.data.model.GameDetail
 import cz.utb.gamebacklog.data.model.GamesPage
+import cz.utb.gamebacklog.data.remote.GameDetailDto
 import cz.utb.gamebacklog.data.remote.GameDto
 import cz.utb.gamebacklog.data.remote.RawgApi
 
@@ -44,6 +46,10 @@ class GamesRepository(private val api: RawgApi) {
         )
     }
 
+    suspend fun getGameDetail(id: Int): LoadResult<GameDetail> = loadFromNetwork {
+        api.getGameDetail(id).toGameDetail()
+    }
+
     suspend fun getGenres(): LoadResult<List<FilterOption>> = loadFromNetwork {
         api.getGenres().results.map { FilterOption(it.id, it.name) }
     }
@@ -60,4 +66,15 @@ private fun GameDto.toGame() = Game(
     imageUrl = imageUrl,
     rating = rating,
     genres = genres.map { it.name }
+)
+
+private fun GameDetailDto.toGameDetail() = GameDetail(
+    id = id,
+    name = name,
+    description = description,
+    released = released,
+    imageUrl = imageUrl,
+    rating = rating,
+    genres = genres.map { it.name },
+    platforms = platforms.map { it.platform.name }
 )

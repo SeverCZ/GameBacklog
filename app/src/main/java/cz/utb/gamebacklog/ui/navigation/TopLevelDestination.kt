@@ -15,6 +15,10 @@ object LibraryRoute
 @Serializable
 object StatsRoute
 
+/** Unlike the other routes it has a parameter, so it is a class and not an object. */
+@Serializable
+data class GameDetailRoute(val gameId: Int)
+
 /** Screens available from the bottom bar, in the order they are shown. */
 enum class TopLevelDestination(
     val route: Any,

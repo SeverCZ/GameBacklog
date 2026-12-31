@@ -17,6 +17,15 @@
     <string name="release_unknown">Datum neznámé</string>
     <string name="rating_description">Hodnocení %1$s z 5</string>
 
+    <!-- Game detail -->
+    <string name="detail_title">Detail hry</string>
+    <string name="back">Zpět</string>
+    <string name="detail_released">Datum vydání</string>
+    <string name="detail_genres">Žánry</string>
+    <string name="detail_platforms">Platformy</string>
+    <string name="detail_description">Popis</string>
+    <string name="description_missing">Popis není k dispozici.</string>
+
     <!-- Loading errors -->
     <string name="try_again">Zkusit znovu</string>
     <string name="error_no_connection">Nepodařilo se připojit. Zkontroluj připojení k internetu.</string>

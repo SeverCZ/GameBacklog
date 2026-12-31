@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -19,10 +20,14 @@ fun BottomBar(navController: NavHostController) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
 
+    // Screens opened from a tab, like the game detail, do not show the bar.
+    val isTabOpen = TopLevelDestination.entries.any { currentDestination.isAt(it) }
+    if (!isTabOpen) return
+
     NavigationBar {
         TopLevelDestination.entries.forEach { item ->
             NavigationBarItem(
-                selected = currentDestination?.hasRoute(item.route::class) == true,
+                selected = currentDestination.isAt(item),
                 onClick = { navController.navigateToTab(item.route) },
                 icon = {
                     // The label below already describes the item for screen readers.
@@ -33,6 +38,9 @@ fun BottomBar(navController: NavHostController) {
         }
     }
 }
+
+private fun NavDestination?.isAt(item: TopLevelDestination): Boolean =
+    this?.hasRoute(item.route::class) == true
 
 private fun NavHostController.navigateToTab(route: Any) {
     navigate(route) {

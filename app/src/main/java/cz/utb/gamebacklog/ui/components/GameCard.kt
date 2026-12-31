@@ -1,36 +1,28 @@
 package cz.utb.gamebacklog.ui.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Card
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
 import cz.utb.gamebacklog.R
 import cz.utb.gamebacklog.data.model.Game
 
 /** One game in a list: image on the left, basic information on the right. */
 @Composable
-fun GameCard(game: Game, modifier: Modifier = Modifier) {
-    Card(modifier = modifier.fillMaxWidth()) {
+fun GameCard(game: Game, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Card(onClick = onClick, modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.padding(12.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -78,47 +70,5 @@ fun GameCard(game: Game, modifier: Modifier = Modifier) {
                 }
             }
         }
-    }
-}
-
-/** Game image. Shows an icon while the image is loading or when there is none. */
-@Composable
-private fun GameImage(imageUrl: String?, modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier.background(MaterialTheme.colorScheme.surfaceVariant),
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(
-            painter = painterResource(R.drawable.ic_games),
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        // Drawn over the icon as soon as Coil downloads it.
-        AsyncImage(
-            model = imageUrl,
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize()
-        )
-    }
-}
-
-@Composable
-private fun Rating(rating: Double) {
-    // Read from Compose, so the number is redrawn when the user changes the phone language.
-    val locale = LocalConfiguration.current.locales[0]
-    val ratingText = String.format(locale, "%.1f", rating)
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Icon(
-            painter = painterResource(R.drawable.ic_star),
-            contentDescription = stringResource(R.string.rating_description, ratingText),
-            tint = MaterialTheme.colorScheme.tertiary,
-            modifier = Modifier.size(16.dp)
-        )
-        Text(
-            text = ratingText,
-            style = MaterialTheme.typography.bodySmall,
-            modifier = Modifier.padding(start = 4.dp)
-        )
     }
 }

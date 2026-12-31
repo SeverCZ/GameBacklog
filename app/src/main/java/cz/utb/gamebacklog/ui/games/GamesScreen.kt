@@ -29,6 +29,7 @@ import cz.utb.gamebacklog.ui.components.LoadErrorMessage
 
 @Composable
 fun GamesScreen(
+    onGameClick: (gameId: Int) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: GamesViewModel = viewModel(factory = GamesViewModel.Factory)
 ) {
@@ -76,7 +77,7 @@ fun GamesScreen(
                 is GamesUiState.Success -> if (state.games.isEmpty()) {
                     Text(stringResource(R.string.search_no_results))
                 } else {
-                    GameList(state, onLoadNextPage = viewModel::loadNextPage)
+                    GameList(state, onGameClick, onLoadNextPage = viewModel::loadNextPage)
                 }
 
                 is GamesUiState.Error -> LoadErrorMessage(
@@ -89,7 +90,11 @@ fun GamesScreen(
 }
 
 @Composable
-private fun GameList(state: GamesUiState.Success, onLoadNextPage: () -> Unit) {
+private fun GameList(
+    state: GamesUiState.Success,
+    onGameClick: (gameId: Int) -> Unit,
+    onLoadNextPage: () -> Unit
+) {
     // LazyColumn creates only the cards that are visible on the screen.
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -97,7 +102,7 @@ private fun GameList(state: GamesUiState.Success, onLoadNextPage: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         items(state.games, key = { it.id }) { game ->
-            GameCard(game)
+            GameCard(game, onClick = { onGameClick(game.id) })
         }
         if (state.hasNextPage) {
             item {
